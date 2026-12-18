@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <link rel="icon" href="data:,">
+  <title>M.C.A. | Gestión de servicios</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050505;
+      --surface: #121212;
+      --surface-2: #181818;
+      --border: #2a2a2a;
+      --orange: #ff7a00;
+      --muted: #9a9a9a;
+      --green: #63d695;
+      --amber: #ffbd52;
+      --red: #ff7777;
+      --blue: #70aaff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      background: var(--bg);
+      color: #f5f5f5;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding-bottom: 88px; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 28px 0 42px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; flex: 0 0 46px; width: 46px; height: 46px; place-items: center; overflow: hidden; border-radius: 12px; background: #fff; }
+    .brand-mark svg { display: block; width: 100%; height: 100%; }
+    .brand-name { font-weight: 850; letter-spacing: .02em; }
+    .brand-sub { color: var(--muted); font-size: .79rem; }
+    .sync-pill, .badge, .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; padding: 7px 11px; color: #c9c9c9; font-size: .78rem; white-space: nowrap; }
+    .sync-pill { color: var(--green); border-color: #63d69544; background: #63d6950c; }
+    h1 { margin: 0; color: var(--orange); font-size: clamp(1.75rem, 5vw, 2.45rem); letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 1.12rem; }
+    h3 { margin: 0; font-size: 1rem; }
+    p { color: #aaa; }
+    .subheading { margin: 7px 0 0; color: var(--muted); font-size: .91rem; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 8px 0 22px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .input, select { width: 100%; min-height: 44px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 11px; outline: none; background: #0e0e0e; color: #f2f2f2; }
+    textarea.input { min-height: 74px; resize: vertical; }
+    .input:focus, select:focus { border-color: #ff7a0090; box-shadow: 0 0 0 3px #ff7a001c; }
+    .search { position: relative; flex: 1 1 260px; }
+    .search .input { padding-left: 40px; }
+    .search-icon { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: #858585; }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0 13px; }
+    .chip { padding: 8px 13px; cursor: pointer; background: #101010; }
+    .chip.active { color: var(--orange); border-color: #ff7a0080; background: #ff7a0018; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 15px; border: 1px solid var(--border); border-radius: 11px; background: #171717; cursor: pointer; transition: .15s ease; }
+    .btn:hover { border-color: #555; background: #202020; }
+    .btn.primary { border-color: var(--orange); background: var(--orange); color: #16100a; font-weight: 800; }
+    .btn.primary:hover { background: #ff922b; }
+    .btn.small { min-height: 34px; padding: 0 10px; border-radius: 9px; font-size: .83rem; }
+    .btn.icon { width: 38px; min-height: 38px; padding: 0; font-size: 1.05rem; }
+    .cards { display: grid; gap: 12px; }
+    .equipment-card, .card, .part-card, .event-card { border: 1px solid var(--border); border-radius: 15px; background: var(--surface); }
+    .equipment-card { display: flex; align-items: center; gap: 15px; padding: 16px; cursor: pointer; }
+    .equipment-card:hover, .part-card:hover { border-color: #ff7a0055; }
+    .device-icon { display: grid; flex: 0 0 46px; width: 46px; height: 46px; place-items: center; border: 1px solid #ff7a0033; border-radius: 13px; background: #ff7a0012; color: var(--orange); font-size: 1.35rem; }
+    .equipment-main { flex: 1; min-width: 0; }
+    .equipment-title { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-weight: 760; }
+    .equipment-meta, .muted { color: var(--muted); font-size: .83rem; }
+    .equipment-side { text-align: right; }
+    .label-select { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--orange); cursor: pointer; }
+    .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 18px 0 6px; }
+    .pagination-label { min-width: 100px; color: var(--muted); font-size: .82rem; text-align: center; }
+    .badge { padding: 5px 9px; font-size: .73rem; }
+    .badge.ready, .badge.available { color: var(--green); border-color: #63d69540; background: #63d6950e; }
+    .badge.repairing { color: #d3d3d3; }
+    .badge.warranty, .badge.low { color: var(--amber); border-color: #ffbd5240; background: #ffbd520d; }
+    .badge.out, .badge.error { color: var(--red); border-color: #ff777740; background: #ff77770d; }
+    .empty { padding: 42px 20px; border: 1px dashed #333; border-radius: 15px; color: var(--muted); text-align: center; }
+    .empty strong { display: block; margin-bottom: 6px; color: #ddd; }
+    .fab { position: fixed; right: max(22px, calc((100vw - 1040px) / 2)); bottom: 94px; z-index: 4; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--orange); color: #160d05; font-size: 2rem; box-shadow: 0 8px 28px #ff7a0040; cursor: pointer; }
+    .bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); min-height: 72px; border-top: 1px solid #262626; background: #0c0c0cf2; backdrop-filter: blur(18px); }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; color: #858585; font-size: .72rem; cursor: pointer; }
+    .nav-btn .nav-icon { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--orange); }
+    .nav-btn.active::before { position: absolute; top: 0; width: 34px; height: 2px; background: var(--orange); content: ""; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .kpi { padding: 18px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); text-align: left; cursor: pointer; }
+    .kpi:hover, .kpi.selected { border-color: #ff7a0070; }
+    .kpi-value { margin: 9px 0 2px; color: #fff; font-size: 1.8rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .kpi-label { color: var(--muted); font-size: .82rem; }
+    .panel { margin-top: 14px; padding: 18px; border: 1px solid #ff7a0050; border-radius: 14px; background: #15110d; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .chart { display: flex; align-items: flex-end; justify-content: space-around; gap: 10px; height: 180px; margin-top: 18px; padding: 12px 4px 0; border-bottom: 1px solid #333; }
+    .bar-wrap { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%; color: var(--muted); font-size: .7rem; }
+    .bar { width: min(36px, 78%); min-height: 5px; border-radius: 7px 7px 0 0; background: #78400f; }
+    .bar.current { background: var(--orange); }
+    .brand-card { padding: 24px; border: 1px solid #ff7a0044; border-radius: 18px; background: radial-gradient(ellipse at top right, #ff7a0019, transparent 55%), #121212; }
+    .brand-card .brand-mark { width: 58px; height: 58px; }
+    .tool-list { display: grid; gap: 10px; margin-top: 14px; }
+    .tool-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); text-align: left; cursor: pointer; }
+    .tool-row:hover { border-color: #ff7a0066; }
+    .tool-row .arrow { margin-left: auto; color: var(--muted); }
+    .notice { margin-top: 14px; padding: 14px; border: 1px solid #ffbd5233; border-radius: 12px; background: #ffbd520b; color: #d8c49f; font-size: .85rem; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+    .summary { padding: 14px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+    .summary-value { margin-top: 7px; font-weight: 850; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .summary-label { color: var(--muted); font-size: .75rem; }
+    .alert { margin: 12px 0; padding: 13px 15px; border: 1px solid #ffbd5238; border-radius: 12px; background: #ffbd520d; color: var(--amber); font-size: .85rem; }
+    .part-card { padding: 15px; }
+    .part-top, .part-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .part-bottom { margin-top: 13px; padding-top: 12px; border-top: 1px solid #282828; }
+    .stock-controls { display: flex; align-items: center; gap: 8px; }
+    .stock-count { min-width: 28px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .month-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 14px; }
+    .month-title { text-align: center; font-weight: 800; text-transform: capitalize; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .weekday, .day { display: grid; place-items: center; min-height: 42px; color: #aaa; font-size: .8rem; }
+    .day { position: relative; border: 0; border-radius: 50%; background: transparent; color: #eee; cursor: pointer; }
+    .day:hover { background: #222; }
+    .day.outside { color: #555; }
+    .day.today { outline: 1px solid #ff7a0077; }
+    .day.selected { background: var(--orange); color: #140c05; font-weight: 850; }
+    .dot { position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); }
+    .dot.warranty { left: calc(50% + 4px); background: var(--blue); }
+    .legend { display: flex; gap: 15px; margin-top: 14px; color: var(--muted); font-size: .76rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    .legend .blue { background: var(--blue); }
+    .event-card { margin-top: 9px; padding: 13px; }
+    .event-time { color: var(--orange); font-size: .78rem; font-weight: 750; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    dialog { width: min(560px, calc(100vw - 28px)); max-height: 90vh; padding: 0; overflow: auto; border: 1px solid #3a3a3a; border-radius: 17px; background: #111; color: #f5f5f5; box-shadow: 0 25px 100px #000b; }
+    dialog::backdrop { background: #000b; backdrop-filter: blur(4px); }
+    .dialog-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 17px 19px; border-bottom: 1px solid #292929; background: #111; }
+    .dialog-body { padding: 18px 19px 22px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #bcbcbc; font-size: .8rem; }
+    .field input, .field select { min-width: 0; }
+    .part-options { display: grid; gap: 8px; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: #0c0c0c; }
+    .part-option { display: flex; align-items: center; gap: 9px; color: #ddd; font-size: .82rem; }
+    .part-option input { width: auto; min-height: auto; accent-color: var(--orange); }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid #252525; }
+    .detail-row span:first-child { color: var(--muted); }
+    .segmented { display: flex; gap: 7px; overflow: auto; margin: 12px 0; }
+    .segmented .chip { flex: 1; justify-content: center; cursor: pointer; }
+    .client-head { padding: 18px; border: 1px solid #303030; border-radius: 15px; background: var(--surface); }
+    .scanner-view { display: grid; width: 100%; aspect-ratio: 4 / 3; place-items: center; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: #080808; }
+    .scanner-view video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .scanner-placeholder { padding: 20px; color: var(--muted); text-align: center; }
+    .scanner-status { min-height: 24px; margin: 12px 0; color: var(--muted); font-size: .88rem; }
+    .readonly { margin-top: 18px; color: #777; font-size: .76rem; text-align: center; }
+    .inline-link { color: var(--orange); text-decoration: none; }
+    .hidden { display: none !important; }
+    @media (min-width: 760px) {
+      body { padding-bottom: 0; }
+      .bottom-nav { position: static; display: flex; justify-content: flex-start; gap: 8px; min-height: unset; margin: 0 auto 25px; padding: 7px; border: 1px solid var(--border); border-radius: 14px; background: #0c0c0c; }
+      .nav-btn { position: relative; flex: 1; flex-direction: row; gap: 8px; min-height: 42px; border-radius: 10px; font-size: .84rem; }
+      .nav-btn.active { background: #ff7a0012; }
+      .nav-btn.active::before { top: auto; right: 20%; bottom: -7px; left: 20%; width: auto; height: 2px; }
+      .fab { bottom: 28px; }
+    }
+    @media (max-width: 560px) {
+      .app { width: min(100% - 24px, 1040px); padding-top: 20px; }
+      .equipment-side .equipment-meta { display: none; }
+      .summary-grid { gap: 7px; }
+      .summary { padding: 11px 9px; }
+      .summary-value { font-size: 1.05rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .brand-sub { max-width: 200px; }
+      .section-head { margin-bottom: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-label="Logotipo M.C.A."></div>
+        <div>
+          <div class="brand-name">Mantenimiento, Confort y automatización</div>
+          <div class="brand-sub">Gestión de servicios técnicos</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <span class="sync-pill">● Guardado local</span>
+        <a class="btn small" href="./index.html" download="MCA-Gestion-Servicios.html">Descargar página</a>
+      </div>
+    </header>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" data-tab="equipment"><span class="nav-icon">▣</span>Equipos</button>
+      <button class="nav-btn" data-tab="calendar"><span class="nav-icon">▦</span>Calendario</button>
+      <button class="nav-btn" data-tab="analytics"><span class="nav-icon">▥</span>Analíticas</button>
+      <button class="nav-btn" data-tab="more"><span class="nav-icon">▦</span>Más</button>
+    </nav>
+
+    <main>
+      <section id="screen-equipment" class="screen active"></section>
+      <section id="screen-calendar" class="screen"></section>
+      <section id="screen-analytics" class="screen"></section>
+      <section id="screen-more" class="screen"></section>
+      <section id="screen-inventory" class="screen"></section>
+      <section id="screen-portal" class="screen"></section>
+      <section id="screen-platform" class="screen"></section>
+      <section id="screen-scanner" class="screen"></section>
+    </main>
+  </div>
+
+  <button id="fab" class="fab" aria-label="Registrar nuevo servicio">+</button>
+
+  <dialog id="modal">
+    <div class="dialog-head">
+      <h2 id="modal-title">Formulario</h2>
+      <button class="btn icon" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="dialog-body" id="modal-content"></div>
+  </dialog>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "mca-service-manager-v1";
+      const MCA_PHONE = "4591049011";
+      const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Logotipo M.C.A.">
+        <rect width="1024" height="1024" fill="#fff"/>
+        <path fill="#ed3c26" d="M225 214c104 42 204 29 296 55 82 23 139 63 187 132-89-26-153-21-232-1 75 29 135 61 167 105-133 41-246 5-324-73-48-48-79-117-94-218zm427-84c-62 76-81 154-61 233 10 39 30 68 56 91-4-76 6-133 35-193-3 72 8 129 36 174 60-67 77-140 52-215-18-54-56-99-118-140z"/>
+        <path fill="none" stroke="#25292d" stroke-width="31" stroke-linecap="round" d="M608 405c96 76 149 180 157 290 8 112-44 199-124 227-64 23-132 1-170-56"/>
+        <path fill="#25292d" d="M420 490c0-18 14-32 32-32s32 14 32 32v92h-64zm112 0c0-18 14-32 32-32s32 14 32 32v92h-64zM394 585h208c10 0 18 8 18 18v48c0 10-8 18-18 18H394c-10 0-18-8-18-18v-48c0-10 8-18 18-18zm20 100h168v74c0 47-38 85-85 85h-1c-45 0-82-37-82-82z"/>
+      </svg>`;
+      document.querySelectorAll(".brand-mark").forEach((mark) => { mark.innerHTML = logoSvg; });
+      const today = new Date();
+      const isoDate = (date) => {
+        const d = new Date(date);
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      };
+      const addDays = (date, days) => {
+        const d = new Date(date);
+        d.setDate(d.getDate() + days);
+        return isoDate(d);
+      };
+      const addMonths = (date, months) => {
+        const d = new Date(date);
+        d.setMonth(d.getMonth() + months);
+        return isoDate(d);
+      };
+      const sample = {
+        equipment: [
+          { id: "mca-1001", name: "Refrigerador Mabe", type: "Refrigerador · RME360", serial: "MAB-882104", status: "ready", serviceDate: addDays(today, -10), warrantyMonths: 3, warrantyEnd: addMonths(addDays(today, -10), 3), followUp: addDays(today, 3) + "T10:00", repairMinutes: 95, customer: "María González", phone: "5551234567", location: "Col. Centro", parts: [] },
+          { id: "mca-1002", name: "Aire acondicionado LG", type: "Minisplit · Dual Inverter", serial: "LG-AC-4429", status: "repairing", serviceDate: addDays(today, -2), warrantyMonths: 1, warrantyEnd: addMonths(addDays(today, -2), 1), followUp: addDays(today, 1) + "T12:30", repairMinutes: 180, customer: "Carlos Ramírez", phone: "5559876543", location: "Jardines del Sur", parts: [] },
+          { id: "mca-1003", name: "Lavadora Whirlpool", type: "Carga frontal · WFW560", serial: "WPL-190773", status: "warranty", serviceDate: addDays(today, -28), warrantyMonths: 3, warrantyEnd: addMonths(addDays(today, -28), 3), followUp: "", repairMinutes: 130, customer: "Lucía Torres", phone: "5552020202", location: "Las Palmas", parts: [] }
+        ],
+        parts: [
+          { id: "part-1", name: "Filtro de agua Mabe", cost: 450, stock: 7, minimum: 2, services: [] },
+          { id: "part-2", name: "Capacitor 35 μF", cost: 185, stock: 1, minimum: 3, services: [] },
+          { id: "part-3", name: "Válvula de entrada", cost: 320, stock: 0, minimum: 2, services: [] }
+        ]
+      };
+      let state;
+      try {
+        state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(sample);
+      } catch {
+        state = structuredClone(sample);
+      }
+
+      let activeTab = "equipment";
+      const screenHistory = [];
+      let equipmentFilter = "all";
+      let equipmentSearch = "";
+      let equipmentPage = 1;
+      const EQUIPMENT_PAGE_SIZE = 5;
+      const selectedLabels = new Set();
+      let partFilter = "all";
+      let partSearch = "";
+      let selectedDate = isoDate(today);
+      let calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      let analyticsPanel = "";
+      let portalSearch = "";
+      let selectedPortalId = "";
+      let publicRecord = null;
+      let cameraStream = null;
+      let scannerDetector = null;
+      let scannerActive = false;
+      let scannerTimer = null;
+      const modal = document.querySelector("#modal");
+
+      const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const encodeBase64Url = (value) => {
+        const bytes = new TextEncoder().encode(JSON.stringify(value));
+        const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join("");
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      };
+      const decodeBase64Url = (value) => {
+        const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+        const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      };
+      const makePublicUrl = (item) => {
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "";
+        url.searchParams.set("public", encodeBase64Url([
+          1, item.name, item.type, item.serial, item.customer, item.status,
+          item.serviceDate, item.warrantyEnd, item.warrantyMonths, item.followUp || ""
+        ]));
+        return url.toString();
+      };
+      function qrMultiply(x, y) {
+        let result = 0;
+        for (let bit = 7; bit >= 0; bit--) {
+          result = (result << 1) ^ ((result >>> 7) * 0x11d);
+          if ((y >>> bit) & 1) result ^= x;
+        }
+        return result;
+      }
+      function qrRemainder(data, degree) {
+        let generator = [1];
+        let root = 1;
+        for (let i = 0; i < degree; i++) {
+          const next = new Array(generator.length + 1).fill(0);
+          generator.forEach((value, index) => {
+            next[index] ^= value;
+            next[index + 1] ^= qrMultiply(value, root);
+          });
+          generator = next;
+          root = qrMultiply(root, 2);
+        }
+        const result = new Array(degree).fill(0);
+        for (const byte of data) {
+          const factor = byte ^ result.shift();
+          result.push(0);
+          for (let i = 0; i < degree; i++) result[i] ^= qrMultiply(generator[i + 1], factor);
+        }
+        return result;
+      }
+      function makeQrSvg(text) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        const blockSpecs = {
+          1: [[1, 26, 19]], 2: [[1, 44, 34]], 3: [[1, 70, 55]],
+          4: [[1, 100, 80]], 5: [[1, 134, 108]], 6: [[2, 86, 68]],
+          7: [[2, 98, 78]], 8: [[2, 121, 97]], 9: [[2, 146, 116]],
+          10: [[2, 86, 68], [2, 87, 69]]
+        };
+        let version = 0;
+        let dataCapacity = 0;
+        for (let candidate = 1; candidate <= 10; candidate++) {
+          dataCapacity = blockSpecs[candidate].reduce((sum, spec) => sum + spec[0] * spec[2], 0);
+          const lengthBits = candidate < 10 ? 8 : 16;
+          if (4 + lengthBits + bytes.length * 8 <= dataCapacity * 8) { version = candidate; break; }
+        }
+        if (!version) throw new Error("El enlace de la etiqueta es demasiado largo para generar el QR.");
+        const bits = [];
+        const appendBits = (value, length) => {
+          for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1);
+        };
+        appendBits(4, 4);
+        appendBits(bytes.length, version < 10 ? 8 : 16);
+        bytes.forEach((byte) => appendBits(byte, 8));
+        const capacity = dataCapacity * 8;
+        for (let i = 0; i < Math.min(4, capacity - bits.length); i++) bits.push(0);
+        while (bits.length % 8) bits.push(0);
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          data.push(bits.slice(i, i + 8).reduce((value, bit) => (value << 1) | bit, 0));
+        }
+        for (let pad = 0; data.length < dataCapacity; pad++) data.push(pad % 2 ? 0x11 : 0xec);
+
+        const blocks = [];
+        let offset = 0;
+        for (const [count, totalLength, dataLength] of blockSpecs[version]) {
+          for (let i = 0; i < count; i++) {
+            const blockData = data.slice(offset, offset + dataLength);
+            offset += dataLength;
+            blocks.push({ data: blockData, ecc: qrRemainder(blockData, totalLength - dataLength) });
+          }
+        }
+        const codewords = [];
+        const maxDataLength = Math.max(...blocks.map((block) => block.data.length));
+        const maxEccLength = Math.max(...blocks.map((block) => block.ecc.length));
+        for (let i = 0; i < maxDataLength; i++) blocks.forEach((block) => { if (i < block.data.length) codewords.push(block.data[i]); });
+        for (let i = 0; i < maxEccLength; i++) blocks.forEach((block) => { if (i < block.ecc.length) codewords.push(block.ecc[i]); });
+
+        const size = version * 4 + 17;
+        const modules = Array.from({ length: size }, () => new Array(size).fill(false));
+        const functions = Array.from({ length: size }, () => new Array(size).fill(false));
+        const setFunction = (x, y, dark) => {
+          if (x >= 0 && x < size && y >= 0 && y < size) {
+            modules[y][x] = dark;
+            functions[y][x] = true;
+          }
+        };
+        const finder = (cx, cy) => {
+          for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+            const distance = Math.max(Math.abs(dx), Math.abs(dy));
+            setFunction(cx + dx, cy + dy, distance !== 2 && distance !== 4);
+          }
+        };
+        finder(3, 3);
+        finder(size - 4, 3);
+        finder(3, size - 4);
+        for (let i = 8; i < size - 8; i++) {
+          setFunction(6, i, i % 2 === 0);
+          setFunction(i, 6, i % 2 === 0);
+        }
+        const alignment = {
+          2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+          7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+        }[version] || [];
+        for (const cy of alignment) for (const cx of alignment) {
+          if ((cx === 6 && cy === 6) ||
+              (cx === 6 && cy === size - 7) ||
+              (cx === size - 7 && cy === 6)) continue;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+            setFunction(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+          }
+        }
+        const formatBits = (mask) => {
+          const dataBits = (1 << 3) | mask;
+          let remainder = dataBits << 10;
+          for (let i = 14; i >= 10; i--) if ((remainder >>> i) & 1) remainder ^= 0x537 << (i - 10);
+          return ((dataBits << 10) | remainder) ^ 0x5412;
+        };
+        const drawFormat = (mask) => {
+          const value = formatBits(mask);
+          const bit = (index) => ((value >>> index) & 1) !== 0;
+          for (let i = 0; i <= 5; i++) setFunction(8, i, bit(i));
+          setFunction(8, 7, bit(6));
+          setFunction(8, 8, bit(7));
+          setFunction(7, 8, bit(8));
+          for (let i = 9; i < 15; i++) setFunction(14 - i, 8, bit(i));
+          for (let i = 0; i < 8; i++) setFunction(size - 1 - i, 8, bit(i));
+          for (let i = 8; i < 15; i++) setFunction(8, size - 15 + i, bit(i));
+          setFunction(8, size - 8, true);
+        };
+        if (version >= 7) {
+          let remainder = version << 12;
+          for (let i = 17; i >= 12; i--) if ((remainder >>> i) & 1) remainder ^= 0x1f25 << (i - 12);
+          const versionBits = (version << 12) | remainder;
+          for (let i = 0; i < 18; i++) {
+            const dark = ((versionBits >>> i) & 1) !== 0;
+            const a = size - 11 + i % 3;
+            const b = Math.floor(i / 3);
+            setFunction(a, b, dark);
+            setFunction(b, a, dark);
+          }
+        }
+        drawFormat(0);
+        let bitIndex = 0;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vertical = 0; vertical < size; vertical++) {
+            const upward = ((right + 1) & 2) === 0;
+            const y = upward ? size - 1 - vertical : vertical;
+            for (let offsetX = 0; offsetX < 2; offsetX++) {
+              const x = right - offsetX;
+              if (functions[y][x]) continue;
+              let dark = bitIndex < codewords.length * 8 && ((codewords[bitIndex >>> 3] >>> (7 - (bitIndex & 7))) & 1) !== 0;
+              bitIndex++;
+              if ((x + y) % 2 === 0) dark = !dark;
+              modules[y][x] = dark;
+            }
+          }
+        }
+        const quiet = 4;
+        const path = [];
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+          if (modules[y][x]) path.push(`M${x + quiet} ${y + quiet}h1v1h-1z`);
+        }
+        const extent = size + quiet * 2;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${extent} ${extent}" shape-rendering="crispEdges" aria-label="Código QR"><rect width="${extent}" height="${extent}" fill="#fff"/><path d="${path.join("")}" fill="#000"/></svg>`;
+      }
+      const money = (value) => new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(value || 0);
+      const formatDate = (value, options = { day: "numeric", month: "short", year: "numeric" }) => {
+        if (!value) return "Sin programar";
+        const date = new Date(value.length === 10 ? value + "T12:00:00" : value);
+        if (Number.isNaN(date.getTime())) return "Sin programar";
+        return new Intl.DateTimeFormat("es-MX", options).format(date);
+      };
+      const statusText = (status) => ({ repairing: "En reparación", ready: "Listo", warranty: "En garantía" }[status] || status);
+      const statusClass = (status) => ({ repairing: "repairing", ready: "ready", warranty: "warranty" }[status] || "");
+      const statusBadge = (status) => `<span class="badge ${statusClass(status)}">${escapeHtml(statusText(status))}</span>`;
+      const partStatus = (part) => part.stock === 0 ? "Agotada" : part.stock <= part.minimum ? "Stock bajo" : "Disponible";
+      const partStatusClass = (part) => part.stock === 0 ? "out" : part.stock <= part.minimum ? "low" : "available";
+      const save = () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+      };
+      const findEquipment = (id) => state.equipment.find((item) => item.id === id);
+      const setScreen = (screen, saveHistory = true) => {
+        if (saveHistory && activeTab !== screen && !["equipment", "calendar", "analytics", "more"].includes(screen)) {
+          screenHistory.push(activeTab);
+        }
+        if (activeTab === "scanner" && screen !== "scanner") stopQrScanner();
+        if (screen === "equipment" && (new URLSearchParams(location.search).has("public") || new URLSearchParams(location.search).has("p"))) {
+          history.replaceState(null, "", location.pathname);
+          publicRecord = null;
+          publicRecordError = false;
+        }
+        activeTab = screen;
+        document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+        document.querySelector(`#screen-${screen}`)?.classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach((el) => el.classList.toggle("active", el.dataset.tab === screen));
+        document.querySelector("#fab").classList.toggle("hidden", screen !== "equipment");
+        if (["equipment", "calendar", "analytics", "more"].includes(screen)) {
+          document.querySelector(".bottom-nav").classList.remove("hidden");
+        } else {
+          document.querySelector(".bottom-nav").classList.add("hidden");
+        }
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      const goBack = () => {
+        const params = new URLSearchParams(location.search);
+        const hasPublicRoute = params.has("public") || params.has("p");
+        if (hasPublicRoute && history.length > 1 && document.referrer) {
+          try {
+            const previousUrl = new URL(document.referrer);
+            if (previousUrl.origin === location.origin && previousUrl.pathname === location.pathname) {
+              history.back();
+              return;
+            }
+          } catch {
+            // Fall back to the equipment list when the previous page is not a same-app route.
+          }
+        }
+        const previous = screenHistory.pop() || (publicRecord || publicRecordError || hasPublicRoute ? "equipment" : "more");
+        setScreen(previous, false);
+      };
+
+      function renderEquipment() {
+        const list = state.equipment.filter((item) => {
+          const matchesFilter = equipmentFilter === "all" || item.status === equipmentFilter;
+          const query = equipmentSearch.toLowerCase();
+          const matchesQuery = !query || [item.name, item.type, item.serial, item.customer, ...item.parts.map((id) => state.parts.find((part) => part.id === id)?.name || "")]
+            .some((value) => value.toLowerCase().includes(query));
+          return matchesFilter && matchesQuery;
+        });
+        const pageCount = Math.max(1, Math.ceil(list.length / EQUIPMENT_PAGE_SIZE));
+        equipmentPage = Math.min(equipmentPage, pageCount);
+        const pageItems = list.slice((equipmentPage - 1) * EQUIPMENT_PAGE_SIZE, equipmentPage * EQUIPMENT_PAGE_SIZE);
+        const pending = state.equipment.filter((item) => item.followUp && new Date(item.followUp) >= new Date()).length;
+        document.querySelector("#screen-equipment").innerHTML = `
+          <div class="section-head">
+            <div><h1>Equipos</h1><p class="subheading">${state.equipment.length} ${state.equipment.length === 1 ? "equipo registrado" : "equipos registrados"} · ${pending} llamadas pendientes</p></div>
+          </div>
+          <div class="toolbar">
+            <div class="search"><span class="search-icon">⌕</span><input id="equipment-search" class="input" placeholder="Buscar marca, serie, cliente o refacción" value="${escapeHtml(equipmentSearch)}"></div>
+            <button class="btn small" data-print-selected ${selectedLabels.size ? "" : "disabled"}>Imprimir etiquetas (${selectedLabels.size})</button>
+          </div>
+          <div class="filters">
+            ${[["all", "Todos"], ["repairing", "En reparación"], ["ready", "Listo"], ["warranty", "En garantía"]].map(([key, title]) => `<button class="chip ${equipmentFilter === key ? "active" : ""}" data-eq-filter="${key}">${title}</button>`).join("")}
+          </div>
+          <div class="cards">
+            ${list.length ? pageItems.map((item) => {
+              const days = Math.ceil((new Date(item.warrantyEnd + "T23:59:59") - today) / 86400000);
+              return `<article class="equipment-card" data-open-equipment="${escapeHtml(item.id)}">
+                <input class="label-select" type="checkbox" aria-label="Seleccionar etiqueta para ${escapeHtml(item.name)}" data-select-label="${escapeHtml(item.id)}" ${selectedLabels.has(item.id) ? "checked" : ""}>
+                <div class="device-icon">⌂</div>
+                <div class="equipment-main">
+                  <div class="equipment-title">${escapeHtml(item.name)} ${statusBadge(item.status)}</div>
+                  <div class="equipment-meta">${escapeHtml(item.type)} · Serie ${escapeHtml(item.serial)}</div>
+                  <div class="equipment-meta">${escapeHtml(item.customer)} · Garantía ${days >= 0 ? `en ${days} d` : "vencida"}</div>
+                </div>
+                <div class="equipment-side"><div class="equipment-meta">${item.followUp ? `Llamada ${formatDate(item.followUp, { day: "numeric", month: "short" })}` : "Sin llamada"}</div><span class="equipment-meta">›</span></div>
+              </article>`;
+            }).join("") : `<div class="empty"><strong>No hay equipos que coincidan</strong>Prueba con otro filtro o registra un nuevo servicio.</div>`}
+          </div>
+          ${pageCount > 1 ? `<div class="pagination"><button class="btn small" data-page="${equipmentPage - 1}" ${equipmentPage === 1 ? "disabled" : ""}>‹ Anterior</button><span class="pagination-label">Página ${equipmentPage} de ${pageCount}</span><button class="btn small" data-page="${equipmentPage + 1}" ${equipmentPage === pageCount ? "disabled" : ""}>Siguiente ›</button></div>` : ""}`;
+      }
+
+      function renderCalendar() {
+        const year = calendarMonth.getFullYear();
+        const month = calendarMonth.getMonth();
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const monthDays = new Date(year, month + 1, 0).getDate();
+        const previousDays = new Date(year, month, 0).getDate();
+        const events = [];
+        state.equipment.forEach((item) => {
+          if (item.followUp) events.push({ date: item.followUp.slice(0, 10), type: "call", item });
+          if (item.warrantyEnd) events.push({ date: item.warrantyEnd, type: "warranty", item });
+        });
+        const days = [];
+        for (let i = 0; i < 42; i++) {
+          let day, date, outside = false;
+          if (i < firstWeekday) {
+            day = previousDays - firstWeekday + i + 1;
+            date = isoDate(new Date(year, month - 1, day));
+            outside = true;
+          } else if (i >= firstWeekday + monthDays) {
+            day = i - firstWeekday - monthDays + 1;
+            date = isoDate(new Date(year, month + 1, day));
+            outside = true;
+          } else {
+            day = i - firstWeekday + 1;
+            date = isoDate(new Date(year, month, day));
+          }
+          const dayEvents = events.filter((event) => event.date === date);
+          days.push(`<button class="day ${outside ? "outside" : ""} ${date === isoDate(today) ? "today" : ""} ${date === selectedDate ? "selected" : ""}" data-select-date="${date}">${day}${dayEvents.some((event) => event.type === "call") ? '<i class="dot"></i>' : ""}${dayEvents.some((event) => event.type === "warranty") ? '<i class="dot warranty"></i>' : ""}</button>`);
+        }
+        const monthEvents = events.filter((event) => event.date.slice(0, 7) === `${year}-${String(month + 1).padStart(2, "0")}`);
+        const selectedEvents = events.filter((event) => event.date === selectedDate);
+        document.querySelector("#screen-calendar").innerHTML = `
+          <div class="section-head"><div><h1>Calendario</h1><p class="subheading">${monthEvents.length} eventos este mes</p></div><button class="btn small" data-today>Hoy</button></div>
+          <section class="card" style="padding:16px">
+            <div class="month-head">
+              <button class="btn icon" data-month="-1" aria-label="Mes anterior">‹</button>
+              <div class="month-title">${new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric" }).format(calendarMonth)}</div>
+              <button class="btn icon" data-month="1" aria-label="Mes siguiente">›</button>
+            </div>
+            <div class="calendar-grid">${["D", "L", "M", "M", "J", "V", "S"].map((day) => `<div class="weekday">${day}</div>`).join("")}${days.join("")}</div>
+            <div class="legend"><span><i></i>Llamada de seguimiento</span><span><i class="blue"></i>Vence garantía</span></div>
+          </section>
+          <h2 style="margin:22px 0 12px">${formatDate(selectedDate, { weekday: "short", day: "numeric", month: "short" })}${selectedDate === isoDate(today) ? ' <span class="badge warranty">Hoy</span>' : ""}</h2>
+          ${selectedEvents.length ? selectedEvents.map((event) => `<article class="event-card"><div class="event-time">${event.type === "call" ? "Llamada de seguimiento" : "Vence garantía"} · ${event.type === "call" ? formatDate(event.item.followUp, { hour: "2-digit", minute: "2-digit" }) : "Todo el día"}</div><strong>${escapeHtml(event.item.name)}</strong><div class="equipment-meta">${escapeHtml(event.item.customer)} · ${escapeHtml(event.item.phone)}</div></article>`).join("") : `<div class="empty"><strong>No hay eventos programados</strong>Las llamadas y vencimientos de garantía aparecerán aquí.</div>`}`;
+      }
+
+      function renderAnalytics() {
+        const monthKey = isoDate(today).slice(0, 7);
+        const repaired = state.equipment.filter((item) => item.status === "ready" && item.serviceDate.slice(0, 7) === monthKey).length;
+        const warranties = state.equipment.filter((item) => new Date(item.warrantyEnd + "T23:59:59") >= today).length;
+        const average = state.equipment.length ? Math.round(state.equipment.reduce((sum, item) => sum + Number(item.repairMinutes || 0), 0) / state.equipment.length) : 0;
+        const pending = state.equipment.filter((item) => item.followUp && new Date(item.followUp) >= today).length;
+        const stats = [
+          ["repaired", repaired, "Reparados este mes"],
+          ["warranty", warranties, "En garantía activa"],
+          ["time", average ? `${Math.floor(average / 60)}h ${average % 60}m` : "—", "Tiempo promedio de reparación"],
+          ["calls", pending, "Pendientes de llamada"]
+        ];
+        const panelCopy = {
+          repaired: ["Reparados este mes", repaired ? `${repaired} servicio(s) listo(s) durante este mes.` : "Aún no hay servicios reparados este mes."],
+          warranty: ["Garantías activas", `${warranties} equipo(s) tienen garantía vigente.`],
+          time: ["Tiempos de reparación", average ? `Promedio registrado: ${Math.floor(average / 60)} h ${average % 60} min.` : "Aún no hay tiempos registrados."],
+          calls: ["Servicios pendientes de llamada", pending ? `${pending} seguimiento(s) con fecha futura.` : "No hay servicios pendientes de llamada."]
+        };
+        const weeks = Array.from({ length: 6 }, (_, index) => {
+          const start = new Date(today);
+          start.setDate(start.getDate() - (5 - index) * 7);
+          const startIso = isoDate(start);
+          const end = new Date(start);
+          end.setDate(end.getDate() + 6);
+          const endIso = isoDate(end);
+          const count = state.equipment.filter((item) => item.serviceDate >= startIso && item.serviceDate <= endIso).length;
+          return { label: index === 5 ? "Actual" : `${start.getDate()}/${start.getMonth() + 1}`, count };
+        });
+        const maximum = Math.max(1, ...weeks.map((week) => week.count));
+        document.querySelector("#screen-analytics").innerHTML = `
+          <div class="section-head"><div><h1>Analíticas</h1><p class="subheading">Resumen de actividad de tus servicios</p></div></div>
+          <div class="grid-2">${stats.map(([id, value, label]) => `<button class="kpi ${analyticsPanel === id ? "selected" : ""}" data-kpi="${id}"><div class="kpi-value">${value}</div><div class="kpi-label">${label}</div></button>`).join("")}</div>
+          ${analyticsPanel ? `<section class="panel"><div class="panel-head"><h3>${panelCopy[analyticsPanel][0]}</h3><button class="btn icon small" data-close-panel aria-label="Cerrar">×</button></div><p style="margin-bottom:0">${panelCopy[analyticsPanel][1]}</p></section>` : ""}
+          <section class="card" style="margin-top:15px;padding:18px"><h2>Servicios por semana</h2><p class="subheading">Últimas seis semanas</p><div class="chart">${weeks.map((week, index) => `<div class="bar-wrap"><span>${week.count}</span><div class="bar ${index === 5 ? "current" : ""}" style="height:${Math.max(4, week.count / maximum * 100)}%"></div><span>${week.label}</span></div>`).join("")}</div></section>
+          <button class="btn primary" style="width:100%;margin-top:16px" data-add-service>＋ Registrar nuevo servicio</button>`;
+      }
+
+      function renderMore() {
+        document.querySelector("#screen-more").innerHTML = `
+          <div class="section-head"><div><h1>Más herramientas</h1><p class="subheading">Accesos y configuración de M.C.A.</p></div></div>
+          <section class="brand-card"><div class="brand-mark">M.C.A</div><h2 style="margin-top:15px">Mantenimiento, Confort y automatización</h2><p style="margin-bottom:0">Cada equipo que reparamos se queda con nuestra marca.</p></section>
+          <div class="tool-list">
+            <button class="tool-row" data-go="portal"><span class="device-icon">⌕</span><span><strong>Portal del Cliente</strong><br><span class="equipment-meta">Vista de consulta de los equipos registrados</span></span><span class="arrow">›</span></button>
+            <button class="tool-row" data-go="inventory"><span class="device-icon">▤</span><span><strong>Inventario de Refacciones</strong><br><span class="equipment-meta">Stock, costos y niveles de reposición</span></span><span class="arrow">›</span></button>
+            <button class="tool-row" data-go="scanner"><span class="device-icon">▦</span><span><strong>Escanear etiqueta QR</strong><br><span class="equipment-meta">Abrir la ficha de un servicio con su etiqueta</span></span><span class="arrow">›</span></button>
+            <button class="tool-row" data-go="platform"><span class="device-icon">☁</span><span><strong>Acceso multiplataforma</strong><br><span class="equipment-meta">Estado del almacenamiento y sincronización</span></span><span class="arrow">›</span></button>
+          </div>
+          <div class="notice">Los datos se guardan en este navegador. La sincronización en la nube y el acceso con cuenta requieren configurar un servicio externo.</div>`;
+      }
+
+      function renderScanner() {
+        document.querySelector("#screen-scanner").innerHTML = `
+          <div class="section-head"><div><h1>Escanear etiqueta QR</h1><p class="subheading">Enfoca la cámara al código de una etiqueta M.C.A.</p></div><button class="btn small" data-back>← Volver</button></div>
+          <div class="scanner-view"><video id="qr-camera" playsinline muted></video><div class="scanner-placeholder" id="qr-placeholder">Pulsa «Iniciar cámara» para escanear.</div></div>
+          <div class="scanner-status" id="qr-status" role="status">También puedes seleccionar una foto de la etiqueta.</div>
+          <div class="toolbar">
+            <button class="btn primary" data-start-scanner>Iniciar cámara</button>
+            <button class="btn" data-stop-scanner disabled>Detener</button>
+            <label class="btn" for="qr-image">Escanear desde foto</label>
+            <input id="qr-image" class="hidden" type="file" accept="image/*" capture="environment">
+          </div>
+          <div class="notice">Permite el acceso a la cámara si el navegador lo solicita. Para usar la cámara, abre la aplicación con HTTPS. Si no puedes conceder acceso, carga una foto de un QR.</div>`;
+      }
+
+      async function startQrScanner() {
+        const status = document.querySelector("#qr-status");
+        if (!("BarcodeDetector" in window)) {
+          status.textContent = "Este navegador no incluye lector QR. Prueba con Chrome actualizado en Android o escanea la imagen con la cámara del teléfono.";
+          return;
+        }
+        if (!navigator.mediaDevices?.getUserMedia) {
+          status.textContent = "No se puede acceder a la cámara. Abre la página con HTTPS o selecciona una foto del QR.";
+          return;
+        }
+        try {
+          scannerDetector = new BarcodeDetector({ formats: ["qr_code"] });
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: "environment" } }
+          });
+          const video = document.querySelector("#qr-camera");
+          video.srcObject = cameraStream;
+          await video.play();
+          document.querySelector("#qr-placeholder").classList.add("hidden");
+          document.querySelector("[data-stop-scanner]").disabled = false;
+          scannerActive = true;
+          status.textContent = "Cámara activa. Centra el QR dentro del encuadre.";
+          scanCameraFrame();
+        } catch (error) {
+          stopQrScanner();
+          status.textContent = error.name === "NotAllowedError"
+            ? "No se concedió permiso para usar la cámara. Puedes seleccionarla como foto."
+            : `No se pudo iniciar la cámara: ${error.message}`;
+        }
+      }
+
+      async function scanCameraFrame() {
+        if (!scannerActive) return;
+        try {
+          const video = document.querySelector("#qr-camera");
+          if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+            const codes = await scannerDetector.detect(video);
+            if (codes.length) {
+              document.querySelector("#qr-status").textContent = "Código leído. Abriendo el servicio…";
+              stopQrScanner();
+              openScannedQr(codes[0].rawValue);
+              return;
+            }
+          }
+        } catch (error) {
+          document.querySelector("#qr-status").textContent = `No se pudo leer el QR: ${error.message}`;
+        }
+        scannerTimer = window.setTimeout(scanCameraFrame, 250);
+      }
+
+      function stopQrScanner() {
+        scannerActive = false;
+        window.clearTimeout(scannerTimer);
+        scannerTimer = null;
+        if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+        const video = document.querySelector("#qr-camera");
+        if (video) {
+          video.pause();
+          video.srcObject = null;
+        }
+        document.querySelector("[data-stop-scanner]")?.setAttribute("disabled", "");
+        document.querySelector("#qr-placeholder")?.classList.remove("hidden");
+      }
+
+      function openScannedQr(rawValue) {
+        let scannedUrl;
+        try {
+          scannedUrl = new URL(rawValue, location.href);
+        } catch {
+          document.querySelector("#qr-status").textContent = "El código no contiene un enlace de servicio válido.";
+          return;
+        }
+        const publicPayload = scannedUrl.searchParams.get("public");
+        const legacySerial = scannedUrl.searchParams.get("p");
+        if (publicPayload || legacySerial) {
+          const destination = new URL(location.href);
+          destination.search = "";
+          if (publicPayload) destination.searchParams.set("public", publicPayload);
+          else destination.searchParams.set("p", legacySerial);
+          location.href = destination.toString();
+          return;
+        }
+        const match = state.equipment.find((item) => item.serial.toLowerCase() === rawValue.trim().toLowerCase());
+        if (match) {
+          selectedPortalId = match.id;
+          publicRecord = null;
+          publicRecordError = false;
+          setScreen("portal");
+          return;
+        }
+        document.querySelector("#qr-status").textContent = "No reconocí una etiqueta M.C.A. Escanea un QR generado por esta aplicación.";
+      }
+
+      async function scanQrImage(file) {
+        const status = document.querySelector("#qr-status");
+        if (!("BarcodeDetector" in window)) {
+          status.textContent = "Este navegador no puede leer QR desde imágenes. Prueba con Chrome actualizado o escanea con la cámara del teléfono.";
+          return;
+        }
+        let bitmap;
+        try {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          bitmap = await createImageBitmap(file);
+          const codes = await detector.detect(bitmap);
+          if (!codes.length) {
+            status.textContent = "No se encontró un QR en la imagen. Prueba con una foto más nítida y cercana.";
+            return;
+          }
+          openScannedQr(codes[0].rawValue);
+        } catch (error) {
+          status.textContent = `No se pudo leer la imagen: ${error.message}`;
+        } finally {
+          bitmap?.close();
+        }
+      }
+
+      function renderInventory() {
+        const totalPieces = state.parts.reduce((sum, part) => sum + Number(part.stock || 0), 0);
+        const totalValue = state.parts.reduce((sum, part) => sum + Number(part.stock || 0) * Number(part.cost || 0), 0);
+        const low = state.parts.filter((part) => part.stock > 0 && part.stock <= part.minimum);
+        const out = state.parts.filter((part) => part.stock === 0);
+        const list = state.parts.filter((part) => {
+          const matchesFilter = partFilter === "all" || (partFilter === "low" && part.stock > 0 && part.stock <= part.minimum) || (partFilter === "out" && part.stock === 0);
+          return matchesFilter && part.name.toLowerCase().includes(partSearch.toLowerCase());
+        });
+        document.querySelector("#screen-inventory").innerHTML = `
+          <div class="section-head"><div><h1>Refacciones</h1><p class="subheading">Inventario y niveles de reposición</p></div><div class="toolbar"><button class="btn small" data-back>← Volver</button><button class="btn primary small" data-add-part>＋ Agregar</button></div></div>
+          <div class="summary-grid"><div class="summary"><div class="summary-label">Refacciones</div><div class="summary-value">${state.parts.length}</div></div><div class="summary"><div class="summary-label">Piezas en stock</div><div class="summary-value">${totalPieces}</div></div><div class="summary"><div class="summary-label">Valor total</div><div class="summary-value">${money(totalValue)}</div></div></div>
+          ${low.length || out.length ? `<div class="alert">Reposición necesaria: ${out.length} agotada(s) y ${low.length} con stock bajo. ${[...out, ...low].map((part) => escapeHtml(part.name)).join(" · ")}</div>` : ""}
+          <div class="search"><span class="search-icon">⌕</span><input id="part-search" class="input" placeholder="Buscar refacción" value="${escapeHtml(partSearch)}"></div>
+          <div class="filters">${[["all", `Todas (${state.parts.length})`], ["low", `Stock bajo (${low.length})`], ["out", `Agotadas (${out.length})`]].map(([key, label]) => `<button class="chip ${partFilter === key ? "active" : ""}" data-part-filter="${key}">${label}</button>`).join("")}</div>
+          <div class="cards">${list.length ? list.map((part) => `<article class="part-card">
+            <div class="part-top"><div><strong>${escapeHtml(part.name)}</strong><div class="equipment-meta">Costo: ${money(part.cost)} · Mínimo: ${part.minimum}</div></div><span class="badge ${partStatusClass(part)}">${partStatus(part)}</span></div>
+            <div class="part-bottom"><div class="stock-controls"><button class="btn icon small" data-stock="${part.id}" data-change="-1" aria-label="Restar stock">−</button><span class="stock-count">${part.stock}</span><button class="btn icon small" data-stock="${part.id}" data-change="1" aria-label="Sumar stock">+</button><span class="equipment-meta">en stock</span></div>
+              <div class="toolbar"><button class="btn small" data-edit-part="${part.id}">Editar</button><button class="btn small" data-delete-part="${part.id}">Eliminar</button></div></div>
+            <div class="equipment-meta" style="margin-top:10px">${part.services.length ? `${part.services.length} servicio(s) vinculado(s)` : "Sin servicios vinculados"}</div>
+          </article>`).join("") : `<div class="empty"><strong>No hay refacciones</strong>Agrega una refacción para comenzar el inventario.</div>`}</div>`;
+      }
+
+      function renderPortal() {
+        if (publicRecordError) {
+          document.querySelector("#screen-portal").innerHTML = `<div class="section-head"><div><h1>Servicio M.C.A.</h1><p class="subheading">El enlace de esta etiqueta no es válido.</p></div><button class="btn small" data-back>← Volver</button></div><div class="empty"><strong>No se pudo abrir el servicio</strong>Solicita una etiqueta actualizada al taller.</div>`;
+          return;
+        }
+        if (publicRecord) {
+          document.querySelector("#screen-portal").innerHTML = `
+            <div class="section-head"><div><h1>Servicio M.C.A.</h1><p class="subheading">Consulta de solo lectura para el cliente</p></div><button class="btn small" data-back>← Volver</button></div>
+            <section class="client-head"><h2>${escapeHtml(publicRecord.n)}</h2><p class="equipment-meta">${escapeHtml(publicRecord.t || "Equipo")} · Serie ${escapeHtml(publicRecord.s)}</p>
+              ${statusBadge(publicRecord.q)}
+              <div class="detail-row"><span>Cliente</span><strong>${escapeHtml(publicRecord.c || "No registrado")}</strong></div>
+              <div class="detail-row"><span>Fecha del servicio</span><strong>${formatDate(publicRecord.d)}</strong></div>
+              <div class="detail-row"><span>Garantía</span><strong>${Number(publicRecord.m || 0)} meses · vigente hasta ${formatDate(publicRecord.w)}</strong></div>
+              <div class="detail-row"><span>Próximo seguimiento</span><strong>${formatDate(publicRecord.f)}</strong></div>
+              ${publicRecord.r ? `<div class="detail-row"><span>Refacciones cambiadas</span><strong>${escapeHtml(publicRecord.r)}</strong></div>` : ""}
+              <div class="toolbar" style="margin-top:15px"><a class="btn primary" href="tel:${MCA_PHONE}">Llamar a M.C.A. · ${MCA_PHONE}</a></div>
+              <div class="readonly">Información de servicio compartida por M.C.A. · Solo lectura</div></section>`;
+          return;
+        }
+        const query = portalSearch.toLowerCase();
+        const records = state.equipment.filter((item) => !query || [item.name, item.serial, item.customer].some((value) => value.toLowerCase().includes(query)));
+        const selected = findEquipment(selectedPortalId);
+        document.querySelector("#screen-portal").innerHTML = `
+          <div class="section-head"><div><h1>Portal del Cliente</h1><p class="subheading">Vista de consulta de equipos registrados</p></div><button class="btn small" data-back>← Volver</button></div>
+          <div class="notice">Esta vista es una demostración local. Para compartirla con clientes mediante QR, publica la web y conecta los registros a una base de datos accesible desde internet.</div>
+          ${selected ? `<section class="client-head"><div class="panel-head"><h2>${escapeHtml(selected.name)}</h2><button class="btn small" data-clear-portal>Cerrar</button></div><p class="equipment-meta">Serie ${escapeHtml(selected.serial)} · ${escapeHtml(selected.type)}</p>${statusBadge(selected.status)}
+            <div class="detail-row"><span>Cliente</span><strong>${escapeHtml(selected.customer)}</strong></div>
+            <div class="detail-row"><span>Garantía</span><strong>Vigente hasta ${formatDate(selected.warrantyEnd)}</strong></div>
+            <div class="detail-row"><span>Próximo seguimiento</span><strong>${formatDate(selected.followUp)}</strong></div>
+            <div class="detail-row"><span>Historial</span><strong>Servicio registrado ${formatDate(selected.serviceDate)}</strong></div>
+            <div class="detail-row"><span>Ubicación</span><strong>${escapeHtml(selected.location || "No registrada")}</strong></div>
+            <div class="toolbar" style="margin-top:15px"><a class="btn" href="tel:${escapeHtml(selected.phone)}">Llamar al cliente</a><button class="btn primary" type="button" disabled title="Configura el teléfono de M.C.A. para habilitar esta opción">Llamar a M.C.A.</button></div>
+            <div class="readonly">Información de solo lectura para el cliente</div></section>` :
+          `<div class="search" style="margin-bottom:15px"><span class="search-icon">⌕</span><input id="portal-search" class="input" placeholder="Buscar por cliente, equipo o serie" value="${escapeHtml(portalSearch)}"></div>
+            <div class="cards">${records.map((item) => `<button class="tool-row" data-portal-record="${item.id}"><span class="device-icon">⌂</span><span><strong>${escapeHtml(item.name)}</strong><br><span class="equipment-meta">${escapeHtml(item.customer)} · ${escapeHtml(item.serial)}</span></span><span class="arrow">›</span></button>`).join("") || `<div class="empty"><strong>No encontramos equipos</strong>Revisa el nombre, cliente o número de serie.</div>`}</div>`}`;
+      }
+
+      function renderPlatform() {
+        document.querySelector("#screen-platform").innerHTML = `
+          <div class="section-head"><div><h1>Acceso multiplataforma</h1><p class="subheading">Estado de almacenamiento y cuenta</p></div><button class="btn small" data-back>← Volver</button></div>
+          <section class="card"><span class="badge warranty">Solo en este navegador</span><h2 style="margin-top:15px">Almacenamiento local</h2><p>Los registros permanecen en el almacenamiento de este navegador y dispositivo. No se han enviado a la nube.</p></section>
+          <section class="card"><h2>Cuenta y sincronización</h2><p>Para iniciar sesión, recuperar contraseñas y sincronizar equipos, agenda, analíticas e historial entre dispositivos, hace falta configurar un servicio de autenticación y base de datos.</p><button class="btn" disabled title="La sincronización no está configurada">Sincronización no configurada</button></section>
+          <section class="card"><h2>Respaldo manual</h2><p>Descarga una copia JSON de tus equipos y refacciones para guardarla en un lugar seguro.</p><button class="btn primary" data-export>Descargar copia de datos</button><label class="btn" for="import-file" style="margin-left:7px">Importar copia</label><input id="import-file" class="hidden" type="file" accept="application/json"></section>
+          <div class="notice">La información de este dispositivo no está sincronizada con el portal público. No uses datos reales de clientes hasta configurar un backend seguro.</div>`;
+      }
+
+      function render() {
+        if (activeTab === "equipment") renderEquipment();
+        if (activeTab === "calendar") renderCalendar();
+        if (activeTab === "analytics") renderAnalytics();
+        if (activeTab === "more") renderMore();
+        if (activeTab === "inventory") renderInventory();
+        if (activeTab === "portal") renderPortal();
+        if (activeTab === "platform") renderPlatform();
+        if (activeTab === "scanner") renderScanner();
+      }
+
+      function openModal(title, html) {
+        document.querySelector("#modal-title").textContent = title;
+        document.querySelector("#modal-content").innerHTML = html;
+        modal.showModal();
+      }
+
+      function openEquipmentForm(item = null) {
+        const value = (key, fallback = "") => escapeHtml(item?.[key] ?? fallback);
+        openModal(item ? "Editar servicio" : "Registrar servicio", `
+          <form id="equipment-form" ${item ? `data-id="${escapeHtml(item.id)}"` : ""}>
+            <div class="form-grid">
+              <div class="field"><label>Equipo / marca</label><input class="input" name="name" required value="${value("name")}" placeholder="Refrigerador Mabe"></div>
+              <div class="field"><label>Tipo y modelo</label><input class="input" name="type" value="${value("type")}" placeholder="Refrigerador · Modelo"></div>
+              <div class="field"><label>Número de serie</label><input class="input" name="serial" required value="${value("serial")}"></div>
+              <div class="field"><label>Estado</label><select name="status"><option value="repairing" ${item?.status === "repairing" ? "selected" : ""}>En reparación</option><option value="ready" ${item?.status === "ready" ? "selected" : ""}>Listo</option><option value="warranty" ${item?.status === "warranty" ? "selected" : ""}>En garantía</option></select></div>
+              <div class="field"><label>Cliente</label><input class="input" name="customer" required value="${value("customer")}"></div>
+              <div class="field"><label>Teléfono</label><input class="input" name="phone" type="tel" value="${value("phone")}"></div>
+              <div class="field"><label>Fecha del servicio</label><input class="input" name="serviceDate" type="date" required value="${value("serviceDate", isoDate(today))}"></div>
+              <div class="field"><label>Garantía (meses)</label><input class="input" name="warrantyMonths" type="number" min="0" value="${value("warrantyMonths", "3")}"></div>
+              <div class="field"><label>Próxima llamada</label><input class="input" name="followUp" type="datetime-local" value="${value("followUp")}"></div>
+              <div class="field"><label>Tiempo de reparación (min)</label><input class="input" name="repairMinutes" type="number" min="0" value="${value("repairMinutes", "0")}"></div>
+              <div class="field full"><label>Ubicación</label><input class="input" name="location" value="${value("location")}"></div>
+              <div class="field full"><label>Nombre de refacción(es) cambiada(s)</label><textarea class="input" name="partsChanged" rows="2" placeholder="Anota las piezas que se reemplazaron, una por línea">${value("partsChanged")}</textarea></div>
+              <div class="field full"><label>Refacciones del inventario ${item ? "(asociaciones existentes)" : "(se descontará 1 unidad de cada seleccionada)"}</label>
+                <div class="part-options">${state.parts.length ? state.parts.map((part) => {
+                  const linked = item?.parts.includes(part.id);
+                  return `<label class="part-option"><input type="checkbox" name="parts" value="${escapeHtml(part.id)}" ${linked ? "checked" : ""} ${item || part.stock < 1 ? "disabled" : ""}>${escapeHtml(part.name)} · stock ${part.stock}${item && linked ? " · vinculada" : ""}</label>`;
+                }).join("") : '<span class="equipment-meta">No hay refacciones registradas.</span>'}</div>
+              </div>
+            </div>
+            <div class="dialog-actions"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" type="submit">Guardar servicio</button></div>
+          </form>`);
+      }
+
+      function openPartForm(part = null) {
+        openModal(part ? "Editar refacción" : "Agregar refacción", `
+          <form id="part-form" ${part ? `data-id="${escapeHtml(part.id)}"` : ""}>
+            <div class="field"><label>Nombre</label><input class="input" name="name" required value="${escapeHtml(part?.name || "")}"></div>
+            <div class="form-grid">
+              <div class="field"><label>Costo unitario</label><input class="input" name="cost" type="number" min="0" step="0.01" required value="${escapeHtml(part?.cost ?? "")}"></div>
+              <div class="field"><label>Stock actual</label><input class="input" name="stock" type="number" min="0" step="1" required value="${escapeHtml(part?.stock ?? "0")}"></div>
+              <div class="field"><label>Stock mínimo</label><input class="input" name="minimum" type="number" min="0" step="1" required value="${escapeHtml(part?.minimum ?? "0")}"></div>
+            </div>
+            <div class="dialog-actions"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" type="submit">Guardar refacción</button></div>
+          </form>`);
+      }
+
+      function openEquipmentDetail(item) {
+        const days = Math.ceil((new Date(item.warrantyEnd + "T23:59:59") - today) / 86400000);
+        openModal("Detalle del servicio", `
+          <div class="panel-head"><div><h2>${escapeHtml(item.name)}</h2><div class="equipment-meta">${escapeHtml(item.type)} · Serie ${escapeHtml(item.serial)}</div></div><button class="btn small" data-copy-portal="${item.id}">Copiar enlace</button></div>
+          <div class="segmented">${[["repairing", "En reparación"], ["ready", "Listo"], ["warranty", "En garantía"]].map(([key, label]) => `<button class="chip ${item.status === key ? "active" : ""}" data-set-status="${key}" data-status-id="${item.id}">${label}</button>`).join("")}</div>
+          <div class="detail-row"><span>Cliente</span><strong>${escapeHtml(item.customer)}</strong></div>
+          <div class="detail-row"><span>Teléfono</span><strong>${escapeHtml(item.phone || "No registrado")}</strong></div>
+          <div class="detail-row"><span>Servicio</span><strong>${formatDate(item.serviceDate)}</strong></div>
+          <div class="detail-row"><span>Garantía</span><strong>${item.warrantyMonths} meses · ${days >= 0 ? `vigente hasta ${formatDate(item.warrantyEnd)}` : "vencida"}</strong></div>
+          <div class="detail-row"><span>Tiempo de reparación</span><strong>${item.repairMinutes ? `${item.repairMinutes} min` : "No registrado"}</strong></div>
+          <div class="detail-row"><span>Próxima llamada</span><strong>${formatDate(item.followUp)}</strong></div>
+          <div class="detail-row"><span>Refacciones cambiadas</span><strong>${escapeHtml(item.partsChanged || item.parts.map((id) => state.parts.find((part) => part.id === id)?.name).filter(Boolean).join(", ") || "No registradas")}</strong></div>
+          <div class="toolbar" style="margin-top:15px"><button class="btn" data-close>← Volver a equipos</button><a class="btn" href="tel:${escapeHtml(item.phone)}">Llamar</a><button class="btn" data-reschedule="${item.id}">Reprogramar</button><button class="btn" data-edit-equipment="${item.id}">Editar</button><button class="btn" data-print-label="${item.id}">Imprimir etiqueta</button><button class="btn" data-delete-service="${item.id}">Borrar servicio</button></div>`);
+      }
+
+      function printClientLabels(items) {
+        if (!items.length) return;
+        let labels;
+        try {
+          labels = items.map((item) => {
+            const publicUrl = makePublicUrl(item);
+            const qr = makeQrSvg(publicUrl);
+            return `<article class="label">
+              <div class="label-content">
+                <header class="label-head"><div class="print-logo">${logoSvg}</div><div><strong>M.C.A.</strong><div class="label-phone">Atención ${MCA_PHONE}</div></div></header>
+                <div class="label-name">${escapeHtml(item.name)}</div>
+                <div class="label-meta">Cliente: ${escapeHtml(item.customer)}</div>
+                <div class="label-serial">Serie: ${escapeHtml(item.serial)}</div>
+                <div class="label-meta">Garantía hasta ${formatDate(item.warrantyEnd)}</div>
+                <div class="label-meta">Escanea para consultar el servicio</div>
+              </div>
+              <div class="label-qr">${qr}</div>
+            </article>`;
+          }).join("");
+        } catch (error) {
+          alert(`No se pudieron preparar las etiquetas: ${error.message}`);
+          return;
+        }
+        const printWindow = window.open("", "_blank", "width=620,height=760");
+        if (!printWindow) {
+          alert("El navegador bloqueó la ventana de impresión. Permite ventanas emergentes e inténtalo de nuevo.");
+          return;
+        }
+        printWindow.document.write(`<!doctype html>
+          <html lang="es"><head><meta charset="utf-8"><title>Etiqueta M.C.A.</title>
+          <style>
+            @page { size: A4; margin: 7mm; }
+            * { box-sizing: border-box; }
+            body { margin: 0; color: #111; font: 10pt Arial, sans-serif; }
+            .sheet { display: grid; grid-template-columns: repeat(2, 92mm); justify-content: center; align-content: start; gap: 4mm; }
+            .label { display: flex; align-items: center; justify-content: space-between; gap: 3mm; width: 92mm; height: 64mm; padding: 4mm; overflow: hidden; border: 1px solid #222; border-radius: 3mm; break-inside: avoid; page-break-inside: avoid; }
+            .label-content { min-width: 0; flex: 1; }
+            .label-head { display: flex; align-items: center; gap: 2mm; padding-bottom: 2mm; border-bottom: 1px solid #bbb; color: #ed3c26; font-size: 12pt; }
+            .print-logo { width: 14mm; height: 14mm; flex: 0 0 14mm; }
+            .print-logo svg { width: 100%; height: 100%; }
+            .label-phone { color: #111; font-size: 9pt; font-weight: 800; }
+            .label-name { margin: 2mm 0 1mm; overflow-wrap: anywhere; font-size: 12pt; font-weight: 800; }
+            .label-meta { margin: 1mm 0; overflow-wrap: anywhere; font-size: 8pt; }
+            .label-serial { margin: 1.5mm 0; font: bold 9pt monospace; letter-spacing: .3px; }
+            .label-qr { width: 30mm; height: 30mm; flex: 0 0 30mm; }
+            .label-qr svg { display: block; width: 100%; height: 100%; }
+            @media screen { body { padding: 12mm; background: #eee; } .sheet { gap: 5mm; } .label { background: white; } }
+            @media print { .label { margin: 0; } }
+          </style></head><body><main class="sheet">${labels}</main>
+          <script>window.addEventListener("load", () => setTimeout(() => window.print(), 300));</scr${"ipt"}>
+          </body></html>`);
+        printWindow.document.close();
+      }
+
+      document.addEventListener("click", (event) => {
+        if (event.target.matches("input[data-select-label]")) {
+          const id = event.target.dataset.selectLabel;
+          if (event.target.checked) selectedLabels.add(id);
+          else selectedLabels.delete(id);
+          renderEquipment();
+          return;
+        }
+        const target = event.target.closest("button, [data-open-equipment]");
+        if (!target) return;
+        if (target.matches("[data-close]")) { modal.close(); return; }
+        if (target.matches("[data-tab]")) { setScreen(target.dataset.tab); return; }
+        if (target.matches("[data-add-service]") || target.id === "fab") { openEquipmentForm(); return; }
+        if (target.matches("[data-eq-filter]")) { equipmentFilter = target.dataset.eqFilter; equipmentPage = 1; render(); return; }
+        if (target.matches("[data-page]")) { equipmentPage = Number(target.dataset.page); renderEquipment(); return; }
+        if (target.matches("[data-print-selected]")) {
+          const items = state.equipment.filter((item) => selectedLabels.has(item.id));
+          printClientLabels(items);
+          return;
+        }
+        if (target.matches("[data-open-equipment]")) { openEquipmentDetail(findEquipment(target.dataset.openEquipment)); return; }
+        if (target.matches("[data-kpi]")) { analyticsPanel = analyticsPanel === target.dataset.kpi ? "" : target.dataset.kpi; render(); return; }
+        if (target.matches("[data-close-panel]")) { analyticsPanel = ""; render(); return; }
+        if (target.matches("[data-month]")) { calendarMonth.setMonth(calendarMonth.getMonth() + Number(target.dataset.month)); render(); return; }
+        if (target.matches("[data-today]")) { selectedDate = isoDate(today); calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1); render(); return; }
+        if (target.matches("[data-select-date]")) { selectedDate = target.dataset.selectDate; render(); return; }
+        if (target.matches("[data-go]")) { setScreen(target.dataset.go); return; }
+        if (target.matches("[data-start-scanner]")) { startQrScanner(); return; }
+        if (target.matches("[data-stop-scanner]")) { stopQrScanner(); document.querySelector("#qr-status").textContent = "Escaneo detenido."; return; }
+        if (target.matches("[data-back]")) { goBack(); return; }
+        if (target.matches("[data-add-part]")) { openPartForm(); return; }
+        if (target.matches("[data-part-filter]")) { partFilter = target.dataset.partFilter; render(); return; }
+        if (target.matches("[data-stock]")) {
+          const part = state.parts.find((item) => item.id === target.dataset.stock);
+          part.stock = Math.max(0, part.stock + Number(target.dataset.change));
+          save(); return;
+        }
+        if (target.matches("[data-edit-part]")) { openPartForm(state.parts.find((part) => part.id === target.dataset.editPart)); return; }
+        if (target.matches("[data-delete-part]")) {
+          const part = state.parts.find((item) => item.id === target.dataset.deletePart);
+          if (part && confirm(`¿Eliminar ${part.name}?`)) { state.parts = state.parts.filter((item) => item.id !== part.id); save(); }
+          return;
+        }
+        if (target.matches("[data-portal-record]")) { selectedPortalId = target.dataset.portalRecord; render(); return; }
+        if (target.matches("[data-clear-portal]")) { selectedPortalId = ""; render(); return; }
+        if (target.matches("[data-set-status]")) {
+          const item = findEquipment(target.dataset.statusId);
+          item.status = target.dataset.setStatus;
+          save();
+          openEquipmentDetail(item);
+          return;
+        }
+        if (target.matches("[data-edit-equipment]")) { const item = findEquipment(target.dataset.editEquipment); modal.close(); openEquipmentForm(item); return; }
+        if (target.matches("[data-delete-service]")) {
+          const item = findEquipment(target.dataset.deleteService);
+          if (item && confirm(`¿Borrar el servicio de ${item.name}? Las refacciones del inventario vinculadas se devolverán al stock.`)) {
+            item.parts.forEach((partId) => {
+              const part = state.parts.find((entry) => entry.id === partId);
+              if (part) {
+                part.stock += 1;
+                part.services = part.services.filter((serviceId) => serviceId !== item.id);
+              }
+            });
+            state.equipment = state.equipment.filter((entry) => entry.id !== item.id);
+            selectedLabels.delete(item.id);
+            modal.close();
+            save();
+          }
+          return;
+        }
+        if (target.matches("[data-print-label]")) { printClientLabels([findEquipment(target.dataset.printLabel)]); return; }
+        if (target.matches("[data-reschedule]")) {
+          const item = findEquipment(target.dataset.reschedule);
+          const date = prompt("Nueva fecha y hora (AAAA-MM-DDTHH:MM):", item.followUp || "");
+          if (date !== null) { item.followUp = date; save(); modal.close(); openEquipmentDetail(item); }
+          return;
+        }
+        if (target.matches("[data-copy-portal]")) {
+          const item = findEquipment(target.dataset.copyPortal);
+          const url = new URL(location.href);
+          url.search = `?p=${encodeURIComponent(item.serial)}`;
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(url.toString()).then(
+              () => alert("Enlace copiado. Recuerda que esta demo solo muestra datos guardados en este navegador."),
+              () => alert(url.toString())
+            );
+          } else {
+            prompt("Copia el enlace del equipo:", url.toString());
+          }
+          return;
+        }
+        if (target.matches("[data-export]")) {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "mca-respaldo.json";
+          link.click();
+          URL.revokeObjectURL(link.href);
+        }
+      });
+
+      document.addEventListener("input", (event) => {
+        if (event.target.id === "equipment-search") { equipmentSearch = event.target.value; equipmentPage = 1; renderEquipment(); document.querySelector("#equipment-search")?.focus(); document.querySelector("#equipment-search").setSelectionRange(equipmentSearch.length, equipmentSearch.length); }
+        if (event.target.id === "part-search") { partSearch = event.target.value; renderInventory(); document.querySelector("#part-search")?.focus(); document.querySelector("#part-search").setSelectionRange(partSearch.length, partSearch.length); }
+        if (event.target.id === "portal-search") { portalSearch = event.target.value; renderPortal(); document.querySelector("#portal-search")?.focus(); document.querySelector("#portal-search").setSelectionRange(portalSearch.length, portalSearch.length); }
+      });
+
+      document.addEventListener("submit", (event) => {
+        if (event.target.id === "equipment-form") {
+          event.preventDefault();
+          const form = new FormData(event.target);
+          const id = event.target.dataset.id;
+          const old = id ? findEquipment(id) : null;
+          const serviceDate = String(form.get("serviceDate"));
+          const months = Number(form.get("warrantyMonths") || 0);
+          const selectedPartIds = old ? old.parts : form.getAll("parts").map(String);
+          const missingPart = selectedPartIds.map((partId) => state.parts.find((part) => part.id === partId)).find((part) => !part || (!old && part.stock < 1));
+          if (missingPart) {
+            alert(`No hay stock suficiente para ${missingPart.name}.`);
+            return;
+          }
+          const item = {
+            ...(old || {}),
+            id: old?.id || `mca-${Date.now()}`,
+            name: String(form.get("name")).trim(),
+            type: String(form.get("type")).trim(),
+            serial: String(form.get("serial")).trim(),
+            status: String(form.get("status")),
+            customer: String(form.get("customer")).trim(),
+            phone: String(form.get("phone")).trim(),
+            serviceDate,
+            warrantyMonths: months,
+            warrantyEnd: addMonths(serviceDate, months),
+            followUp: String(form.get("followUp") || ""),
+            repairMinutes: Number(form.get("repairMinutes") || 0),
+            location: String(form.get("location")).trim(),
+            partsChanged: String(form.get("partsChanged") || "").trim(),
+            parts: selectedPartIds
+          };
+          if (old) state.equipment = state.equipment.map((entry) => entry.id === old.id ? item : entry);
+          else {
+            selectedPartIds.forEach((partId) => {
+              const part = state.parts.find((entry) => entry.id === partId);
+              part.stock -= 1;
+              if (!part.services.includes(item.id)) part.services.push(item.id);
+            });
+            state.equipment.unshift(item);
+          }
+          modal.close();
+          save();
+        }
+        if (event.target.id === "part-form") {
+          event.preventDefault();
+          const form = new FormData(event.target);
+          const old = event.target.dataset.id ? state.parts.find((part) => part.id === event.target.dataset.id) : null;
+          const part = {
+            ...(old || {}),
+            id: old?.id || `part-${Date.now()}`,
+            name: String(form.get("name")).trim(),
+            cost: Number(form.get("cost")),
+            stock: Number(form.get("stock")),
+            minimum: Number(form.get("minimum")),
+            services: old?.services || []
+          };
+          if (old) state.parts = state.parts.map((entry) => entry.id === old.id ? part : entry);
+          else state.parts.unshift(part);
+          modal.close();
+          save();
+        }
+      });
+
+      document.addEventListener("change", (event) => {
+        if (event.target.id === "qr-image" && event.target.files[0]) {
+          scanQrImage(event.target.files[0]);
+          event.target.value = "";
+        }
+        if (event.target.id === "import-file" && event.target.files[0]) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (!Array.isArray(data.equipment) || !Array.isArray(data.parts)) throw new Error("Formato de copia no válido");
+              if (confirm("Importar reemplazará los datos locales actuales. ¿Continuar?")) {
+                state = data;
+                save();
+                alert("Copia importada.");
+              }
+            } catch (error) {
+              alert(`No se pudo importar la copia: ${error.message}`);
+            }
+          };
+          reader.readAsText(event.target.files[0]);
+        }
+      });
+      window.addEventListener("pagehide", stopQrScanner);
+
+      const urlParams = new URLSearchParams(location.search);
+      const publicSerial = urlParams.get("p");
+      const publicPayload = urlParams.get("public");
+      let publicRecordError = false;
+      if (publicPayload) {
+        try {
+          const record = decodeBase64Url(publicPayload);
+          if (!Array.isArray(record) || record[0] !== 1 || typeof record[1] !== "string" || typeof record[3] !== "string") throw new Error("Invalid label data");
+          publicRecord = {
+            n: record[1], t: record[2], s: record[3], c: record[4],
+            q: record[5], d: record[6], w: record[7], m: record[8], f: record[9]
+          };
+        } catch {
+          publicRecordError = true;
+        }
+        activeTab = "portal";
+        document.querySelector(".bottom-nav").classList.add("hidden");
+        document.querySelector("#fab").classList.add("hidden");
+      } else if (publicSerial) {
+        const matched = state.equipment.find((item) => item.serial.toLowerCase() === publicSerial.toLowerCase());
+        activeTab = "portal";
+        selectedPortalId = matched?.id || "";
+        document.querySelector(".bottom-nav").classList.add("hidden");
+        document.querySelector("#fab").classList.add("hidden");
+      }
+      if (activeTab === "portal") {
+        document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("active"));
+        document.querySelector("#screen-portal").classList.add("active");
+      }
+      render();
+      if (publicSerial && !selectedPortalId) {
+        document.querySelector("#screen-portal").innerHTML = `<div class="section-head"><div><h1>Portal del Cliente</h1><p class="subheading">M.C.A. · Consulta de servicio</p></div><button class="btn small" data-back>← Volver</button></div><div class="empty"><strong>Equipo no disponible</strong>No se encontró ese número de serie en los datos de este navegador.</div><div class="readonly">Portal de solo lectura · Mantenimiento, Confort y automatización</div>`;
+      }
+
+    })();
+  </script>
+</body>
+</html>
